@@ -1,6 +1,6 @@
 """Draws the little dot screens, one for each project, after what the real app shows: python3 make/screens.py
 Every picture is painted 8 times too big, then each of the 64 x 34 dots takes the colour that fills most of its square. All sizes below are in dots."""
-import json, math
+import colorsys, json, math
 from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
@@ -62,7 +62,7 @@ def notch(p, t):  # the panel grows out of the notch: the song on the left, the 
     p.ball(cx, cy, 5.4, R); fan(a, .75, 5.2, G); p.ball(cx, cy, 2, '#ffe9c4'); p.ball(cx, cy, 1, K)
     d = swing((t - 9) / 5) if t < 31 else 1; tip = (cx + 13.6 - 6 * d, cy + 9.6 - 4.4 * d); p.line([(42.6, 5), (42.6, 13), tip], L, 1.2); p.box(41, 3, 4, 4, '#b9c6e8', 1); p.px(42, 4, K, 2, 2); p.ball(*tip, 1.4, G)
     p.px(4, 7, L, 11); p.px(4, 10, M, 7); [p.px(4 + i * 2, 21 - b, (MINT, B)[i % 2], 1, b) for i in range(6) for b in [round(1 + 6 * abs(sin(a * (.5 + i % 3 * .5) + i * 1.3)))]]
-    p.px(4, 25, '#2c3d70', 12); p.px(4, 25, R, 2 + 10 * t / 36); p.text(48, 6, '9', '#ffffff'); p.px(52, 7, L); p.px(52, 9, L); p.text(54, 6, '41', '#ffffff'); p.px(48, 14, M, 9); p.px(48, 19, E, 1, 6); p.px(50, 20, L, 10); p.px(50, 23, M, 7)
+    p.text(48, 6, '9', '#ffffff'); p.px(52, 7, L); p.px(52, 9, L); p.text(54, 6, '41', '#ffffff'); p.px(48, 14, M, 9)
 def point(p, t):  # the ring on the Mac goes where the finger points, with the photo waiting next to it
     a = t / 30 * TAU; u, v = sin(a), sin(2 * a); mac(p); x, y = round(46.5 + u * 5), round(15 + v * 2); hx, hy = round(1.5 + u), round(10 + v * 2)
     hand(p, hx, hy); [p.px(hx + 32 + (x - 5 - hx - 32) * q, hy + 5 + (y - hy - 5) * q, L if (i - t) % 3 == 0 else V) for i, q in enumerate(np.linspace(.1, 1, 4))]
@@ -98,7 +98,7 @@ def pad(p, t):  # sticks, shoulder buttons, the touchpad with its light bars; it
     for dx, u, v in ((21, cos(a), sin(a)), (37, sin(a * 2), cos(a))): p.ball(x + dx, 25, 6, '#46588a'); p.ball(x + dx, 25, 5, '#1b2747'); p.ball(x + dx + u * 1.8, 25 + v * 1.8, 3.6, '#c3cfee'); p.ball(x + dx + u * 1.8 - .8, 24.2 + v * 1.8, 1.6, '#ffffff')
 def space(p, t):  # three spiral arms round a bright core, the apps strung along them; a third of a turn each loop
     spin = -t / 30 * TAU / 3; at = lambda r, a: (32 + cos(a) * r, 17 + sin(a) * r * .52)
-    for i in range(210):
+    for i in range(120):
         f = noise(i, 1) ** .75; r = 4 + 28 * f; a = f * 3.6 + spin + (noise(i, 2) + noise(i, 7) - 1) * (.62 - .3 * f); c = mix((L, CYAN, B, '#b39cff', G)[int(noise(i, 4) * 5)], .3 + .7 * noise(i, 5))
         for arm in range(3): x, y = at(r, a + arm * TAU / 3); p.px(int(x), int(y), c)
     for r, c in ((6, '#6b4a1c'), (4.6, '#e09a3a'), (3.4, '#ffdc8c'), (2.2, '#ffffff')): p.d.ellipse([(32.5 - r) * S, (17.5 - r * .8) * S, (32.5 + r) * S, (17.5 + r * .8) * S], fill=c)
@@ -108,8 +108,6 @@ def space(p, t):  # three spiral arms round a bright core, the apps strung along
 def teleport(p, t):  # two fingers on the forehead, a flash, and only the empty room is left
     gone = 15 <= t < 32; up = swing((t - 4) / 4) if t < 15 else 1 - swing((t - 34) / 4) if t >= 32 else 0; p.box(1, 0, 62, 34, '#15203f', 3, F)
     p.box(4, 4, 13, 14, '#0b1430', .5, '#4a63a6'); p.poly([(7.6, 5), (8.4, 5), (10.6, 17), (5.4, 17)], G); p.px(7, 15, '#0b1430', 2, 2); p.px(6, 12, '#a86f1e', 4); p.ball(13.6, 8, 1.6, '#fff1c4')  # the window
-    for i, (c, h) in enumerate(((R, 6), (E, 7), (B, 5), (G, 6), ('#b39cff', 7))): p.px(50 + i * 2, 12 - h, c, 2, h); p.px(50 + i * 2, 13 - h, mix(c, .5), 2)
-    p.px(49, 12, M, 12); [p.ball(x, y, 2.6, c) for x, y, c in ((54, 21, '#3fae7e'), (58.6, 21, '#3fae7e'), (56.3, 18.8, E))]; p.box(53, 23, 7, 5, O, .8); p.px(50, 28, M, 12)
     if not gone:
         HAIR, SKIN_, EYE = '#5a4b8c', '#eda56d', '#2b1b2e'; p.box(14, 26, 34, 20, JEANS, 8); p.ball(31, 26.5, 6, '#86a6ee'); p.box(28, 20, 6, 9, '#c67c48', 2.8)  # hoodie and neck
         for x in (22.6, 39.4): p.ball(x, 14.5, 1.9, '#d98d56')
@@ -169,15 +167,13 @@ def desk(p, t):  # four of its wallpapers under the menu bar and the dock: the n
         for r, h, c in ((30, 3, '#7a3510'), (26, 2.2, '#ff8a2c'), (20, 1.3, '#ffe9bd')): p.d.ellipse([(32 - r) * S, (18 - h) * S, (32 + r) * S, (18 + h) * S], fill=c)
         [p.ball(32 + cos(a + i) * 25, 18 + sin(a + i) * 2, .8, '#fff6dd') for i in range(7)]; p.d.pieslice([22.6 * S, 7.1 * S, 41.4 * S, 25.9 * S], 180, 360, fill=K)
     p.px(0, 0, '#101a36', 64, 2); [p.px(x, 0, c, w) for x, w, c in ((1, 2, '#ffffff'), (5, 4, M), (10, 3, M), (49, 2, M), (53, 2, M), (57, 6, L))]; p.box(26, -2, 12, 5, K, 1)
-    p.box(16, 29, 32, 6, '#31447c', 1.5); [p.px(18 + i * 4, 30, c, 3, 3) for i, c in enumerate((B, L, E, R, G, '#b39cff', CYAN))]
 def pulse(p, t):  # a drop of black liquid grows spikes with the load and swells on every heartbeat; the numbers of the real panel
     load = .5 - .5 * cos(t / 30 * TAU); b = max(0, 1 - (t % 10) / 4); cx, cy = 45, 17; q = np.linspace(0, TAU, 160, endpoint=False)
     long = lambda i: 8 * (.12 + .88 * load) * (.62 + .38 * sin(i // 16 * 2.4 + t * .42)) * max(0, cos((i % 16 - 8) / 16 * TAU / 1.15)) ** 2.6
     edge = lambda extra: [(cx + cos(e + t / 30 * TAU / 10) * (7.6 + b + extra + long(i)), cy + sin(e + t / 30 * TAU / 10) * (7.6 + b + extra + long(i))) for i, e in enumerate(q)]
     p.poly(edge(.6), '#b4c4f0'); p.poly(edge(-.7), '#1d2849'); p.ball(cx, cy + .8, 5.4 + b, mix('#ff4a3c', .35 + .4 * load + .25 * b, '#1d2849')); p.ball(cx, cy + 1.2, 3 + b, mix('#ffb08a', .3 + .7 * b, '#ff4a3c')); p.arc(cx, cy, 7, 3.5, 4.6, '#ffffff', 1.3); p.arc(cx, cy, 7, .7, 1.2, '#7f93cf', 1.1)
-    n = 18 + int(load * 6.9) * 9; p.big(2, 2, str(n), '#ffffff' if n < 75 else R); p.text(15, 4, '%', M)
-    p.art(2, 14 - (b > .6), ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'], {'x': mix(R, .7 + .3 * b)}); p.text(11, 14, str(64 + int(load * 6.9) * 5)[:3], L)
-    for y, k, c in ((24, .62, '#66d9ff'), (28, .2 + .5 * load, '#ffd159'), (32, .34, '#b39cff')): p.px(2, y, '#2a3a66', 24); p.px(2, y, c, round(24 * k))
+    n = 18 + int(load * 6.9) * 9; p.big(2, 7, str(n), '#ffffff' if n < 75 else R); p.text(15, 9, '%', M)
+    p.art(2, 20 - (b > .6), ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'], {'x': mix(R, .7 + .3 * b)}); p.text(11, 20, str(64 + int(load * 6.9) * 5)[:3], L)
 def awake(p, t):  # tap the cup: it turns amber and steams, the time runs down and the line gets shorter
     on = t >= 6; left = 120 - max(0, t - 6) // 10; p.big(2, 3, f'{left // 60}:{left % 60:02d}', '#ffffff') if on else p.text(3, 5, 'OFF', '#8492b4'); p.px(2, 13, AMBER if on else '#6f7ea3', 2, 2); p.px(6, 13, '#6f7ea3', 17, 1)
     s = 1 + .1 * max(0, 1 - abs(t - 7) / 2); p.ball(51, 10.5, 10 * s, AMBER if on else '#2a3a66'); (p.arc(51, 10.5, 9.4, 3.3, 4.2, '#ffd9a0', 1.1) if on else None); p.art(45, 9, ['ccccccccc...', 'ccccccccccc.', 'ccccccccc.cc', 'ccccccccc.cc', 'ccccccccccc.', '.ccccccc....', '............', 'ccccccccc...'], {'c': '#fff6e4' if on else '#c3cfee'})
@@ -244,7 +240,13 @@ SHOWS = [  # file, name, what it is, made with, drawing, how many pictures, the 
     ('tuck', 'Tuck', 'Hides the menu bar icons you never look at.', 'Swift', tuck, 36, 8),
     ('portfolio', 'ANIK.OS', 'My portfolio: a 3D room where you pick my projects up off a bench.', 'JavaScript', anikos, 48, 4),
 ]
-P, OX, OY = 3.94, 16, 17  # distance between dots, and where the first one sits
+CARD = '#1b181d'  # one flat colour for every tile
+HUES = [(0, 8), (22, 24), (45, 38), (100, 145), (150, 158), (190, 184), (212, 218), (225, 224), (262, 258), (330, 345), (360, 368)]
+def evening(c):  # the colours of the picture on top: warm greys instead of blue ones, and what is left a little softer
+    r, g, b = c >> 16, c >> 8 & 255, c & 255; h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255); h *= 360
+    if 195 < h < 240 and (max(r, g, b) - min(r, g, b) < .5 * max(r, g, b) or l < .27): return [round(v * 255) for v in colorsys.hls_to_rgb(32 / 360, l, .12 if l < .7 else .4)]
+    return [round(v * 255) for v in colorsys.hls_to_rgb(np.interp(h, *zip(*HUES)) % 360 / 360, l, s * (.8 if 195 < h < 285 else .9))]
+P, OX, OY = 3.94, 16, 13  # distance between dots, and where the first one sits
 
 def paths(dots):  # [(x, y, colour, size)]
     by = {}
@@ -263,24 +265,23 @@ def svg(name, what, made, draw, N, still, turn=0):  # turn: the screens change o
     for t in range(N):  # the colour that fills most of the square, so edges stay clean
         p = Pen(); draw(p, t); c = np.asarray(p.im).astype(int) @ [65536, 256, 1]; c = np.sort(c.reshape(H, S, W, S).transpose(0, 2, 1, 3).reshape(H, W, -1), -1); full = c > 0
         many = (c[..., None, :] == c[..., :, None]).sum(-1) * full; best = np.take_along_axis(c, many.argmax(-1)[..., None], -1)[..., 0] * (full.mean(-1) > .4); frames.append(np.stack([best >> 16, best >> 8 & 255, best & 255], -1).astype(float))
-    a = np.stack(frames); v = (a.max(-1) / 255) ** .8; full = np.clip(a / np.maximum(v, .01)[..., None] * np.clip(v * 1.08, .5, 1)[..., None], 0, 255).astype('uint8')
+    a = np.stack(frames); v = (a.max(-1) / 255) ** .8; full = np.clip(a / np.maximum(v, .01)[..., None] * np.clip(v * 1.08, .5, 1)[..., None], 0, 255).astype(int) @ [65536, 256, 1]; kinds, where = np.unique(full, return_inverse=True); full = np.array([evening(int(k)) for k in kinds], 'uint8')[where.reshape(full.shape)]
     q = Image.fromarray(full.reshape(N * H, W, 3)).quantize(36, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE); pal = q.getpalette(); ids = np.asarray(q).reshape(N, H, W); lev = np.digitize(v, (.15, .34, .56))
-    code = np.where(lev > 0, lev * 100 + ids, 0); base = np.array([[np.bincount(code[:, y, x]).argmax() for x in range(W)] for y in range(H)])  # each dot is painted once the way it is most of the time
-    ink = lambda c: ('#%02x%02x%02x' % tuple(pal[c % 100 * 3:c % 100 * 3 + 3]), (.5, .74, .9)[c // 100 - 1]) if c else ('#1b2542', .32)
+    code = np.where(lev > 0, lev * 100 + ids, 0); base = np.where((code == code[0]).all(0), code[0], 0)  # dots that never change are painted once
+    ink = lambda c: ('#%02x%02x%02x' % tuple(pal[c % 100 * 3:c % 100 * 3 + 3]), (.5, .74, .9)[c // 100 - 1])
     cells = lambda where, keep: [(x, y, *ink(int(where[y, x]))) for y in range(H) for x in range(W) if keep[y, x]]
-    def frame(t): diff = cells(code[t], code[t] != base); return paths([(x, y, '#0a0e1a', 1.06) for x, y, *_ in diff]) + paths(diff)  # and a picture only repaints the dots that differ
+    def frame(t): return paths(cells(code[t], (code[t] != base) & (code[t] > 0)))
     rows = ['']
     for w in what.split():
         if len(rows[-1]) + len(w) + 1 > 37: rows.append(w)
         else: rows[-1] += (' ' if rows[-1] else '') + w
     assert len(rows) <= 2, name
-    text = ''.join(f'<text x="16" y="{195 + i * 17}" fill="#a9b6d4" font-size="11">{r}</text>' for i, r in enumerate(rows))
+    text = ''.join(f'<text x="16" y="{201 + i * 16}" fill="#aea59f" font-size="11">{r}</text>' for i, r in enumerate(rows))
     moving = ''.join(f'<g class="f{" s" if t == still else ""}" style="animation-delay:{(t - N) * .1 - turn / 60:.3f}s">{frame(t)}</g>' for t in range(N))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 0 280 230" role="img" aria-label="{name}: {what} Made with {made}."><style>.f{{opacity:0;animation:f {N * .1:.1f}s steps(1) infinite}}.s{{opacity:1}}@keyframes f{{0%{{opacity:1}}{100 / N:.3f}%,100%{{opacity:0}}}}text{{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-weight:500}}#still:target .f{{animation:none}}</style>
-<defs><pattern id="o" width="{P}" height="{P}" patternUnits="userSpaceOnUse" x="{OX - P / 2:.2f}" y="{OY - P / 2:.2f}"><circle cx="{P / 2}" cy="{P / 2}" r=".62" fill="#1b2542"/></pattern></defs>
-<rect x=".5" y=".5" width="279" height="229" rx="12" fill="#0a0e1a" stroke="#fff" stroke-opacity=".12"/><rect x="{OX - P / 2:.2f}" y="{OY - P / 2:.2f}" width="{W * P:.1f}" height="{H * P:.1f}" fill="url(#o)"/>
+<rect x=".5" y=".5" width="279" height="229" rx="12" fill="{CARD}" stroke="#fff" stroke-opacity=".1"/>
 <g transform="translate({OX} {OY}) scale({P})" fill="none" stroke-linecap="round" stroke-dasharray="0 1">{paths(cells(base, base > 0))}{moving}</g>
-<text x="16" y="175" fill="#e6edfb" style="font-size:14px;font-weight:700">{name}</text><text x="264" y="175" text-anchor="end" fill="{G}" font-size="11.500">{made}</text>{text}</svg>\n'''
+<text x="16" y="180" fill="#fbeee2" style="font-size:14px;font-weight:700">{name}</text><text x="264" y="180" text-anchor="end" fill="#ffb27d" font-size="11.500">{made}</text>{text}</svg>\n'''
 
 def make(show): text = svg(*show[1:], SHOWS.index(show) % 6); (HERE.parent / f'{show[0]}.svg').write_text(text); return f'{show[0]} {len(text) // 1024} KB'
 if __name__ == '__main__':
