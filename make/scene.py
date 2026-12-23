@@ -1,4 +1,4 @@
-"""Types the parts of the picture that stand still: me, the trees, the tower, the city, the river and the boats.
+"""Types the parts of the picture that stand still: me, the tower, the city, the river and the boat.
 Only needed for a new photo: python3 make/scene.py photo.jpg mask.png
 The mask is white where the person is. Nobody else from the photo ends up in the files."""
 import json, sys
@@ -86,41 +86,6 @@ for y in range(rows):
 edge = np.clip((blur((m > .5).astype(float), 1.1) - .35) / .4, 0, 1)
 Image.fromarray(np.dstack([np.asarray(me), edge * 255]).astype('uint8'), 'RGBA').save(HERE / 'me.webp', quality=74, method=6)
 
-# ---------- trees wrapped in little lamps, like the ones behind me that night ----------
-trees = Dots(540, H)
-def tree(x, foot, crown, thick, seed, near=1.0):  # near: a tree further away is dimmer
-    r = np.random.default_rng(seed); cx, cy, rx, ry = crown; k = K * 3; inside = lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1; wood, bulbs = [], []
-    def grow(x, y, a, long, thick, deep):
-        pts = [(x, y)]
-        for _ in range(max(2, round(long / 4))):
-            a += r.normal() * (.03 if deep > 5 else .10) + (.06 * (np.pi / 2 - a) if deep > 5 else 0); x += np.cos(a) * 4; y -= np.sin(a) * 4
-            if deep < 6 and not inside(x, y): break
-            pts.append((x, y))
-        wood.append((thick, pts))
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            for _ in range(5 if deep > 5 else 3): t, w = r.random(), r.normal() * (thick * .30 + (.4 if deep > 4 else 1.5)); bulbs.append((x0 + (x1 - x0) * t + w, y0 + (y1 - y0) * t + r.normal() * 1.1, r.choice([1.3, 1.6, 2.0, 2.6], p=[.34, .34, .22, .10])))
-        if deep and inside(x, y - 1):
-            for side in (-1, 0, 1) if deep > 2 else (-.8, .8): grow(x, y, a + side * r.uniform(.42, .74) + r.normal() * .10, long_(deep) * r.uniform(.75, 1.1), thick * .60, deep - 1)
-    long_ = lambda deep: ry * (.17, .20, .24, .29, .35, .42, .50)[deep]
-    grow(x, foot, np.pi / 2, foot - cy - ry * .72, thick, 6)
-    for w, pts in sorted(wood, key=lambda q: q[0]):
-        trees.d.line([(a * k, b * k) for a, b in pts], fill=(*(int(k * near) for k in (70, 48, 38)), 255), width=max(2, round(w * k)), joint='curve')
-        if w > 2: trees.d.line([((a + w * .26) * k, b * k) for a, b in pts], fill=(*(int(k * near) for k in (146, 92, 42)), 255), width=max(1, round(w * k * .18)))
-    for a, b, d in bulbs: trees.dot(a, b, d, [(255, 226, 164), (255, 200, 96), (255, 178, 66), (255, 244, 214)][int(r.integers(4))], r.uniform(.45, 1) * near)
-def hedge(edge, near, seed):  # lit bushes behind my shoulders, so no dark hole opens next to my neck; edge: points of the top line
-    r = np.random.default_rng(seed); xs = np.arange(0, 541, 2.); top = np.interp(xs, *zip(*edge)) + blur(r.normal(size=len(xs)), 3) * 16; k = K * 3
-    trees.d.polygon([(0, H * k)] + [(a * k, b * k) for a, b in zip(xs, top)] + [(540 * k, H * k)], fill=(*(int(v * near) for v in (74, 58, 38)), 255))
-    for _ in range(9000):
-        x = r.uniform(0, 540); y = np.interp(x, xs, top) + r.exponential(60)
-        trees.dot(x, y, r.choice([1.3, 1.7, 2.3]), [(255, 200, 96), (255, 178, 66), (196, 140, 70), (120, 132, 74)][int(r.integers(4))], r.uniform(.35, 1.1))
-tree(232, 640, (226, 172, 96, 112), 7, 28, .72); tree(330, 640, (326, 306, 70, 118), 5, 27, .74); tree(118, 640, (122, 338, 62, 104), 5, 15, .74)
-hedge([(0, 412), (70, 388), (130, 366), (200, 350), (270, 352), (330, 372), (380, 430), (420, 500), (450, 560), (470, 640), (540, 690)], .8, 5)
-tree(60, 640, (56, 214, 122, 172), 12, 28); tree(402, 640, (402, 330, 68, 104), 6.5, 47)
-def behind_me(size):  # the part of the trees that my body covers anyway
-    a = Image.new('L', (540, H)); a.paste(Image.fromarray((edge * 255).astype('uint8')).resize((540, round(tall)), Image.BOX), (0, round(OY))); return np.asarray(a.resize(size)) > 250
-seen = lambda x, y, hidden=behind_me((540, H)): not hidden[min(H - 1, max(0, int(y))), min(539, max(0, int(x)))]
-lights = pick(typed(trees.im.resize(trees.size, Image.LANCZOS), 'trees.webp', 540, H, 2.6, 3.9, 2.4, under=.42, need=.16, quality=66, hide=behind_me), 560, .7, seen)
-
 # ---------- the tower ----------
 bright, iron, _ = tower.paint(); TK, tw, th = 3.2, 2.6, 3.9; size = (round(tower.TW * TK), round(tower.TH * TK)); cols, rows = round(tower.TW / tw), round(tower.TH / th); pat, dense, small = alphabet(tw, th, TK, 1.35)
 fit_to = lambda a, to: np.asarray(Image.fromarray(np.clip(a, 0, 1).astype('float32')).resize(to, Image.BOX), float); a = fit_to(iron, size)
@@ -138,53 +103,43 @@ back, blink = Dots(W, H), []; G, R = 2.6, 3.9  # one window is one letter
 def block(x0, y0, x1, y1, c): back.d.rectangle([round(q * K * 3) for q in (x0, y0, x1, y1)], fill=(*c, 255))
 def shape(pts, c): back.d.polygon([(x * K * 3, y * K * 3) for x, y in pts], fill=(*c, 255))
 def dome(x, y, r, h, c): shape([(x + np.cos(t) * r * (1 - .10 * np.sin(t)), y - np.sin(t) * h) for t in np.linspace(0, np.pi, 24)], c)
-FARC, STONE, SHADE = (20, 29, 54), (206, 212, 232), (138, 150, 188)
+FARC, STONE, SHADE = (18, 26, 48), (118, 132, 176), (84, 98, 142)
 shape([(560, QUAY)] + [(x, QUAY - 26 - 30 * np.exp(-((x - 752) / 74) ** 2)) for x in range(560, W + 1, 6)] + [(W, QUAY)], FARC)  # Montmartre
-for _ in range(120): x = rng.uniform(620, 900); y = QUAY - rng.uniform(22, 24 + 30 * np.exp(-((x - 752) / 74) ** 2)); block(x, y, x + 1.1, y + 1.1, (150, 112, 60))
 B = QUAY - 53  # Sacre-Coeur
 block(732, B - 9, 772, B + 3, SHADE); block(737, B - 12, 767, B + 3, STONE)
 for x in (744, 752, 760): dome(x, B + 3, 2.4, 8, (44, 52, 84))
 for x, r, h in ((738, 4.2, 11), (766, 4.2, 11)): block(x - r, B - 16, x + r, B - 9, STONE); dome(x, B - 16, r, h, STONE); block(x - .5, B - 30, x + .5, B - 26, STONE)
 block(744.5, B - 21, 759.5, B - 10, SHADE); [block(x, B - 20, x + 1.1, B - 14, (44, 52, 84)) for x in np.arange(746, 759, 2.6)]
-dome(752, B - 21, 7.6, 19, STONE); shape([(749, B - 20), (752, B - 40), (752, B - 20)], (232, 236, 248)); block(750.6, B - 44, 753.4, B - 39, STONE); block(751.6, B - 49, 752.4, B - 43, STONE)
-block(914, QUAY - 44, 938, QUAY - 20, (58, 70, 110)); dome(926, QUAY - 44, 10.5, 19, (198, 146, 50)); shape([(923, QUAY - 45), (925.4, QUAY - 63), (926, QUAY - 45)], (246, 200, 96)); block(924, QUAY - 68, 928, QUAY - 62, (198, 146, 50)); shape([(925, QUAY - 68), (926, QUAY - 80), (927, QUAY - 68)], (246, 200, 96))  # the Invalides
+dome(752, B - 21, 7.6, 19, STONE); shape([(749, B - 20), (752, B - 40), (752, B - 20)], (146, 160, 204)); block(750.6, B - 44, 753.4, B - 39, STONE); block(751.6, B - 49, 752.4, B - 43, STONE)
 x = 0.
-while x < W:  # houses: shops, three or four floors, a grey roof with its own windows, chimneys
-    n, floors = int(rng.integers(5, 10)), int(rng.integers(3, 5)); wall = tuple(int(q * k) for q, k in zip((50, 62, 104), [rng.uniform(.8, 1.15)] * 3)); top_ = QUAY - (floors + 1) * 2 * R; x1 = x + n * 2 * G
-    for c in range(1, n, 2): block(x + c * 2 * G, top_ - 4 * R, x + (c * 2 + 1) * G, top_ - 3 * R, (120, 80, 62))
-    shape([(x, top_), (x + G, top_ - 3 * R), (x1 - G, top_ - 3 * R), (x1, top_)], (64, 84, 136)); block(x + G, top_ - 3 * R, x1 - G, top_ - 3 * R + 1, (124, 146, 202)); block(x, top_, x1 - .4, QUAY, wall)
+while x < W:  # houses: three or four floors, a grey roof with its own windows, few lights on
+    n, floors = int(rng.integers(5, 10)), int(rng.integers(3, 5)); wall = tuple(int(q * k) for q, k in zip((36, 46, 80), [rng.uniform(.8, 1.15)] * 3)); top_ = QUAY - (floors + 1) * 2 * R; x1 = x + n * 2 * G
+    shape([(x, top_), (x + G, top_ - 3 * R), (x1 - G, top_ - 3 * R), (x1, top_)], (42, 56, 96)); block(x + G, top_ - 3 * R, x1 - G, top_ - 3 * R + 1, (70, 88, 136)); block(x, top_, x1 - .4, QUAY, wall)
     for k in range(-1, floors):
         block(x, top_ + k * 2 * R + 1.6 * R, x1 - .4, top_ + k * 2 * R + 1.6 * R + .7, tuple(int(q * 1.4) for q in wall)) if k >= 0 else None
         for c in range(n):
-            wx, wy, lit_ = x + (c * 2 + 1) * G, top_ + k * 2 * R, rng.random() < .36
+            wx, wy, lit_ = x + (c * 2 + 1) * G, top_ + k * 2 * R, rng.random() < .12
             if k < 0 and c % 2: continue
             if lit_ and rng.random() < .3: blink.append((wx, wy)); lit_ = False
             block(wx, wy, wx + G, wy + R, ((255, 196, 104) if rng.random() < .7 else (255, 224, 164)) if lit_ else (24, 32, 58))
-    shop = [(255, 190, 96), (240, 150, 70), (255, 214, 140), (150, 180, 240)][int(rng.integers(4))]; awning = (150, 54, 50) if rng.random() < .4 else (50, 80, 150)
-    for c in range(n): block(x + (c * 2 + .3) * G, QUAY - R, x + (c * 2 + 1.8) * G, QUAY, shop); block(x + c * 2 * G, QUAY - 2 * R, x + (c * 2 + 1.9) * G, QUAY - R, awning)
     x = x1
-block(0, QUAY, W, QUAY + 1.5 * R, (176, 146, 102)); block(0, QUAY + 1.5 * R - 2, W, QUAY + 1.5 * R, (62, 72, 108))  # the quay
+block(0, QUAY, W, QUAY + 1.5 * R, (112, 94, 74)); block(0, QUAY + 1.5 * R - 2, W, QUAY + 1.5 * R, (62, 72, 108))  # the quay
 lamps = [k * G for k in range(234, 404, 30)]
 for c in lamps: block(c + .8, QUAY - 6 * R, c + 1.8, QUAY, (120, 134, 176)); block(c, QUAY - 7 * R, c + G, QUAY - 6 * R, (255, 240, 190))
-for x, long, hull in ((700, 62, (30, 70, 66)), (948, 74, (112, 44, 44))):  # barges tied to the quay
-    y = QUAY + 12; shape([(x - 5, y - 5.5), (x + long, y - 5.5), (x + long - 3, y), (x + 1, y)], hull); block(x - 5, y - 6.2, x + long, y - 5.2, (206, 212, 232)); block(x + 12, y - 11, x + long - 14, y - 6, (150, 112, 72)); block(x + 10, y - 12, x + long - 12, y - 10.8, (206, 212, 232))
-    for c in np.arange(x + 14, x + long - 17, 5): block(c, y - 9.8, c + 3, y - 7.4, (255, 206, 118))
-    block(x + long - 11, y - 14, x + long - 3, y - 6, (206, 212, 232)); block(x + long - 9.6, y - 12.6, x + long - 4.4, y - 9.6, (255, 226, 160))
 still = back.im.resize(back.size, Image.LANCZOS).convert('RGB'); mirror = still.copy(); t = Image.open(HERE / 'tower.webp').convert('RGBA').resize((round(tower.TW * K), round(tower.TH * K)), Image.LANCZOS)
 mirror.paste(t, (round((TOWER_X - tower.TW / 2) * K), round((tower.FOOT - tower.TH + 8) * K)), t); src, out = np.asarray(mirror, float), np.asarray(still, float).copy()
 y0, y1 = round((QUAY + 6) * K), out.shape[0]; waves = blur(rng.random((y1 - y0, out.shape[1])), (.9, 26)); waves = (waves - waves.min()) / np.ptp(waves); fine = blur(rng.random(waves.shape), (.55, 9)); fine = (fine - fine.min()) / np.ptp(fine)
 for r in range(y1 - y0):  # the Seine: the city upside down, pulled sideways by the waves
     d = r / (y1 - y0); row = src[round((QUAY - 1 - d * 172) * K)]; row = np.roll(row, int((np.sin(r * .83) + .8 * np.sin(r * .31 + 1)) * (1.2 + 6 * d)), 0); row = blur(row, (1 + 4 * d, 0))
-    out[y0 + r] = np.array((11, 18, 40)) + np.maximum(0, row - 18) * ((.95 - .45 * d) * (.35 + .95 * waves[r]))[:, None] + np.array((60, 92, 168)) * (np.clip(fine[r] - .60, 0, 1) * 1.7)[:, None]
-for x, long in ((700, 62), (948, 74)): a, b, c = round((x - 5) * K), round((x + long) * K), round((QUAY + 12) * K); out[y0:c, a:b] = np.asarray(still, float)[y0:c, a:b] * (np.asarray(still, float)[y0:c, a:b].max(2, keepdims=True) > 30) + out[y0:c, a:b] * (np.asarray(still, float)[y0:c, a:b].max(2, keepdims=True) <= 30); out[c:c + 5, a:b] *= .35
+    out[y0 + r] = np.array((11, 18, 40)) + np.maximum(0, row - 18) * ((.95 - .45 * d) * (.35 + .95 * waves[r]))[:, None] + np.array((60, 92, 168)) * (np.clip(fine[r] - .60, 0, 1) * .9)[:, None]
 city = Image.fromarray(out.clip(0, 255).astype('uint8')).convert('RGBA'); hold = back.im.resize(back.size, Image.LANCZOS).getchannel('A'); hold.paste(255, (0, y0, *hold.size)); city.putalpha(hold)
 def stars(sheet, solid):  # small numbers in the sky
     d = ImageDraw.Draw(sheet)
     for _ in range(210): x, y = rng.uniform(0, W), rng.uniform(4, 500); a = rng.uniform(.2, .62) * (1 - y / 640); d.text((x * 2.4, y * 2.4), '01'[int(rng.integers(2))], font=ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', int(rng.integers(6, 10)), index=1), fill=tuple(int(n + (v - n) * a) for v, n in zip((190, 208, 250), NIGHT))) if solid.getpixel((int(x * 2.4), int(y * 2.4))) == 0 else None
-bare_, oy = Image.new('RGBA', city.size, (*NIGHT, 255)), QUAY - 156 * R; bare_.paste(city, (0, 0), hold); bare_.putalpha(hold); cells = typed(bare_, 'back.webp', W, H, G, R, 2.4, oy, .45, .3, 1.3, 76, stars, (40, 62, 122))
-windows = [[round(x, 1), round(y, 1), LETTERS[int(rng.integers(len(LETTERS)))]] for x, y in blink]; waves_ = pick([q for q in cells if q[1] > QUAY + 7], 420, .32)
+bare_, oy = Image.new('RGBA', city.size, (*NIGHT, 255)), QUAY - 156 * R; bare_.paste(city, (0, 0), hold); bare_.putalpha(hold); cells = typed(bare_, 'back.webp', W, H, G, R, 2.4, oy, .45, .3, 1.3, 76, stars, (26, 40, 82))
+windows = [[round(x, 1), round(y, 1), LETTERS[int(rng.integers(len(LETTERS)))]] for x, y in blink]; waves_ = pick([q for q in cells if q[1] > QUAY + 7], 130, .32)
 
-# ---------- the river boats ----------
+# ---------- the river boat ----------
 def ship():  # 176 long, bow to the left, water line at y = 40
     sea = Dots(212, 44, (*NIGHT, 0)); k = K * 3; q = np.random.default_rng(21); X, Y = 14, 40; WHITE, COATS, SKINS = (238, 242, 255), [(214, 92, 80), (84, 134, 236), (232, 184, 84), (92, 180, 144), (223, 229, 245), (154, 124, 220)], [(227, 164, 105), (240, 201, 160), (143, 90, 53), (201, 138, 88)]
     R_ = lambda x, y, w, h, c: sea.d.rectangle([round(v * k) for v in (x + X, y + Y, x + X + w, y + Y + h)], fill=(*c, 255)); P_ = lambda pts, c: sea.d.polygon([((x + X) * k, (y + Y) * k) for x, y in pts], fill=(*c, 255))
@@ -199,7 +154,6 @@ def ship():  # 176 long, bow to the left, water line at y = 40
     for i, c in enumerate(((52, 96, 214), (255, 255, 255), (232, 74, 66))): R_(172.6 + i * 2.7, -19, 2.7, 5, c)
     return sea.im.resize(sea.size, Image.LANCZOS)
 typed(ship(), 'boat.webp', 212, 44, 2.2, 3.3, 3.2, .4, .62, .3, 1.2, 82)
-far = ImageOps.mirror(ship()); typed(far, 'boat-far.webp', 106, 22, 1.9, 2.75, 3.6, 0, .62, .3, 1.2, 82)
 
 # ---------- the beam of the tower ----------
 BL, BW, bk = 660, 92, 2; ray = np.zeros((BW * bk, BL * bk, 4)); gx, gy = np.meshgrid(np.arange(BL * bk) / bk, np.arange(BW * bk) / bk - BW / 2); fall = np.interp(gx / BL, [0, .2, 1], [.95, .5, 0]); half = 1.5 + gx * 74.5 / 1100
@@ -209,5 +163,11 @@ for y in range(-6, 7):
 glyph = np.asarray(page, float) / 255 * fall ** .8 * np.clip((half - abs(gy)) * 1.2, 0, 1); ray = np.dstack([np.full_like(glyph, 176), np.full_like(glyph, 208), np.full_like(glyph, 255), np.clip(haze + glyph * .85, 0, 1) * 255])
 Image.fromarray(ray.astype('uint8'), 'RGBA').save(HERE / 'beam.webp', quality=70, method=6)
 
-json.dump({'me': [540, round(tall, 1), round(OY, 1)], 'letters': count, 'restless': restless, 'cell': [CW, CH], 'lights': lights, 'windows': windows, 'lamps': lamps, 'quay': QUAY, 'tower': [tower.TW, tower.TH, tower.FOOT, round(tower.M * 289, 1)], 'sparks': pick(iron_, 480, .3), 'waves': waves_}, open(HERE / 'scene.json', 'w'), separators=(',', ':'))
-print('me', count, 'letters | restless', len(restless), '| lights', len(lights), '| windows', len(windows))
+# ---------- the moon: NASA's own map of it (public domain, svs.gsfc.nasa.gov/4720), as a pink ball ----------
+MR = 75; disc = Image.open(HERE / 'moon.jpg').convert('L').rotate(18, Image.BICUBIC).resize((480, 480), Image.LANCZOS); g = (np.arange(480) + .5) / 240 - 1; gx, gy = np.meshgrid(g, g); far_ = np.hypot(gx, gy); face = np.asarray(disc, float) / 255
+face = face + (face - blur(face, 14)) * .7; lo, hi = np.percentile(face[far_ < .95], (2, 98)); face = np.clip((face - lo) / (hi - lo), 0, 1) ** .9; ball = np.clip(1 - .50 * far_ ** 5 - .16 * (gx * .6 + gy * .8), 0, 1.12)  # darker to the edge, a little light from the top left
+pink = np.stack([np.interp(face, (0, .3, .6, 1), v) for v in ((138, 196, 244, 255), (62, 104, 164, 232), (100, 142, 186, 232))], -1) * ball[..., None]
+typed(Image.fromarray(np.dstack([pink.clip(0, 255), np.clip((1 - far_) * 240 + .5, 0, 1) * 255]).astype('uint8'), 'RGBA'), 'moon.webp', 2 * MR, 2 * MR, 2.2, 3.3, 3.2, .3, .62, .4, 1.12, 84)
+
+json.dump({'me': [540, round(tall, 1), round(OY, 1)], 'letters': count, 'restless': restless, 'cell': [CW, CH], 'windows': windows, 'quay': QUAY, 'tower': [tower.TW, tower.TH, tower.FOOT, round(tower.M * 289, 1)], 'sparks': pick(iron_, 480, .3), 'waves': waves_}, open(HERE / 'scene.json', 'w'), separators=(',', ':'))
+print('me', count, 'letters | restless', len(restless), '| windows', len(windows))

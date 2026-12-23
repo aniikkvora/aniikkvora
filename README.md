@@ -1,4 +1,4 @@
-<p><a href="https://aniikkvora.github.io"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="night-phone.svg#still"><source media="(max-width: 600px)" srcset="night-phone.svg"><source media="(prefers-reduced-motion: reduce)" srcset="night.svg#still"><img src="night.svg" width="100%" alt="Anik Vora at night in Paris, with trees, the Eiffel Tower and boats on the Seine, all typed in letters and numbers. AI and data science student at aivancity. Writes Swift, JavaScript and Python."></picture></a></p>
+<p><a href="https://aniikkvora.github.io"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="night-phone.svg#still"><source media="(max-width: 600px)" srcset="night-phone.svg"><source media="(prefers-reduced-motion: reduce)" srcset="night.svg#still"><img src="night.svg" width="100%" alt="Anik Vora at night in Paris, with the Eiffel Tower and a boat on the Seine, all typed in letters and numbers. AI and data science student at aivancity. Writes Swift, JavaScript and Python."></picture></a></p>
 
 ### Halo
 
@@ -12,4 +12,4 @@ It lives in the Mac's notch, and the iPhone joins in.
 
 [My website](https://aniikkvora.github.io) · [LinkedIn](https://www.linkedin.com/in/anikvora)
 
-<sub>That's me in Paris, typed out in about 49,000 letters and numbers by <a href="make/scene.py">this script</a>. The moon is tonight's real moon, and the numbers update every day.</sub>
+<sub>That's me in Paris, typed out in about 28,000 letters and numbers by <a href="make/scene.py">this script</a>. The moon is tonight's real moon, just pinker (map by NASA), and the numbers update every day.</sub>
